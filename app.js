@@ -82,7 +82,8 @@ function applyFloatControl(rows, maxRun = 6) {
     previous = color;
     return color;
   }));
-  
+}
+
 function getCode() {
   const orderedRows = grid.slice().reverse()
     .map(row => row.slice().reverse());

@@ -219,8 +219,39 @@ function renderGrid() {
   ctx.stroke();
 }
 
+function applyFloatControl(rows, maxRun = 6) {
+  let previous = null;
+  let run = 0;
+
+  return rows.map(row => row.map(color => {
+    if (color === previous) {
+      run++;
+    } else {
+      run = 1;
+    }
+
+    if (run > maxRun) {
+      color = color === 1 ? 2 : 1;
+      run = 1;
+    }
+
+    previous = color;
+    return color;
+  }));
+}
+
 function getCode() {
-  const dataRows = grid.slice().reverse().map(row => `  "${row.slice().reverse().join('')}"`);
+  const orderedRows = grid.slice().reverse()
+    .map(row => row.slice().reverse());
+
+  const optimizedRows = applyFloatControl(
+    orderedRows, 6
+  );
+
+  const dataRows = optimizedRows.map(
+    row => `  "${row.join('')}"`
+  );
+
   return `const int PATTERN_ROWS = ${rowCount};\n\nconst char PATTERN[PATTERN_ROWS][NEEDLES_PER_REV + 1] PROGMEM =\n{\n${dataRows.join(',\n')}\n};`;
 }
 
