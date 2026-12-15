@@ -37,7 +37,7 @@ function updateLabels() {
   rowsInput.value = rowCount;
 }
 
-function renderGrid() {
+function renderGrid(rows) {
   canvas.width = NEEDLES * CELL;
   canvas.height = rowCount * CELL;
   ctx.fillStyle = '#ffffff';
@@ -45,7 +45,7 @@ function renderGrid() {
 
   for (let y = 0; y < rowCount; y++) {
     for (let x = 0; x < NEEDLES; x++) {
-      ctx.fillStyle = grid[y][x] === 2 ? '#e8484d' : '#ffffff';
+      ctx.fillStyle = rows[rowCount - 1 - y][NEEDLES - 1 - x] === 2 ? '#e8484d' : '#ffffff';
       ctx.fillRect(x * CELL, y * CELL, CELL, CELL);
     }
   }
@@ -84,14 +84,12 @@ function applyFloatControl(rows, maxRun = 6) {
   }));
 }
 
-function getCode() {
-  const orderedRows = grid.slice().reverse()
-    .map(row => row.slice().reverse());
+function getKnittingRows() {
+  const orderedRows = grid.slice().reverse().map(row => row.slice().reverse());
+  return applyFloatControl(orderedRows, 6);
+}
 
-  const optimizedRows = applyFloatControl(
-    orderedRows, 6
-  );
-
+function getCode(optimizedRows = getKnittingRows()) {
   const dataRows = optimizedRows.map(
     row => `  "${row.join('')}"`
   );
@@ -99,14 +97,15 @@ function getCode() {
   return `const int PATTERN_ROWS = ${rowCount};\n\nconst char PATTERN[PATTERN_ROWS][NEEDLES_PER_REV + 1] PROGMEM =\n{\n${dataRows.join(',\n')}\n};`;
 }
 
-function updateCode() {
-  byId('codeOutput').textContent = getCode();
+function updatePattern() {
+  const rows = getKnittingRows();
+  renderGrid(rows);
+  byId('codeOutput').textContent = getCode(rows);
 }
 
 function refresh() {
   updateLabels();
-  renderGrid();
-  updateCode();
+  updatePattern();
 }
 
 function setRows(n) {
@@ -158,10 +157,7 @@ function paintAt(e) {
   if (!pointerDown || grid[y][x] === paintColor) return;
   sourceImage = null;
   grid[y][x] = paintColor;
-  // Enkel één vakje bijwerken voor vloeiend tekenen.
-  ctx.fillStyle = paintColor === 2 ? '#e8484d' : '#ffffff';
-  ctx.fillRect(x * CELL + 1, y * CELL + 1, CELL - 1, CELL - 1);
-  updateCode();
+  updatePattern();
 }
 
 canvas.addEventListener('pointerdown', e => {
