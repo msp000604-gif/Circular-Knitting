@@ -46,14 +46,12 @@ function element(tag, text, className) {
 }
 
 const stores = {
-  'waveshare.com': 'Waveshare', 'arduino.cc': 'Arduino', 'opencircuit.be': 'Opencircuit',
-  'opencircuit.shop': 'Opencircuit', 'hubo.be': 'Hubo', 'dhz-proshop.be': 'DHZ-Proshop',
-  '3djake.be': '3DJake', 'fabory.com': 'Fabory', 'schroevengroothandel.nl': 'Schroevengroothandel',
-  'intergard.eu': 'Intergard', 'inexal.be': 'Inexal', 'conrad.be': 'Conrad', 'veritas.be': 'Veritas'
+  'waveshare.com':'Waveshare', 'arduino.cc':'Arduino', 'opencircuit.shop':'Opencircuit',
+  'cotubex.be':'Cotubex', 'sossolutions.nl':'SOS Solutions', 'buttinette.com':'buttinette'
 };
 
 function productLink(item) {
-  if (!item.url) return element('span', item.id === 'EL-004' ? 'UAntwerpen' : 'Your machine', 'destination');
+  if (!item.url) return element('span', '—', 'destination');
   const domain = new URL(item.url).hostname.split('.').slice(-2).join('.');
   const store = stores[domain] || domain;
   const link = element('a', store + ' ↗', 'destination');
@@ -74,17 +72,14 @@ function normalizeName(name) {
 }
 
 function modelFromEntry(entry) {
-  const filename = entry.path.split('/').pop();
-  const base = filename.slice(0, -4);
-  const number = base.match(/^PR-?([0-9]{3})(?:$|[ _.-])/i);
-  const model = models.find(item => number
-    ? item.id === 'PR-' + number[1]
-    : [item.source, item.name].some(name => normalizeName(name) === normalizeName(base)));
-  const name = model ? model.name : base.replace(/[_-]+/g, ' ').trim() || filename;
-  const size = entry.size >= 1048576
-    ? (entry.size / 1048576).toLocaleString('en-GB', {maximumFractionDigits: 1}) + ' MB'
-    : Math.ceil(entry.size / 1024) + ' kB';
-  return {name, file: filename, source: entry.path.replace(/^stl\//i, ''), path: entry.path, amount: size};
+  const file = entry.path.split('/').pop();
+  const base = file.slice(0,-4);
+  const number = base.match(/^PR-?(\d{3})(?:$|[ _.-])/i);
+  const code = base.match(/^(2\.[12]\.\d+)(?=$|[ _.-])/);
+  const model = code ? models.find(m => m.id === code[1])
+    : number ? models[Number(number[1])-1]
+    : models.find(m => [m.name,m.source,m.alias].some(n => n && normalizeName(n) === normalizeName(base)));
+  return model ? {id:model.id, path:entry.path, file} : null;
 }
 
 async function loadModels() {
@@ -104,7 +99,7 @@ async function loadModels() {
       .filter(item => item.type === 'blob' && item.mode.startsWith('100') && item.size > 0
         && (!item.path.includes('/') || /^stl\//i.test(item.path)) && /\.stl$/i.test(item.path))
       .map(modelFromEntry)
-      .sort((a, b) => a.source.localeCompare(b.source, 'en', {numeric: true}));
+      .filter(Boolean);
     loadState = 'ready';
   } catch {
     loadState = 'error';
@@ -126,57 +121,36 @@ function modelLink(item) {
   return link;
 }
 
+function quantity(item) {
+  return item.quantity === 'depends' ? 'As needed' : item.quantity + '×';
+}
 function partRow(item) {
   const row = element('div', '', 'part');
   const info = element('div', '');
-  const detail = printing ? item.source : item.note;
-  const extra = printing || item.priority === 'Essential' ? '' : item.priority + ' · ';
-  info.append(element('strong', item.name), element('small', extra + detail));
-  row.append(info, element('span', item.amount || '1×', 'amount'),
-    printing ? modelLink(item) : productLink(item));
+  info.append(element('strong', item.name), element('small', 'Part ' + item.id));
+  const file = files.find(f => f.id === item.id);
+  const action = !printing ? productLink(item)
+    : file ? modelLink({...item,...file})
+    : element('span', loadState === 'loading' ? 'Checking…' : loadState === 'error' ? 'Offline' : 'STL not linked', 'destination');
+  row.append(info, element('span', quantity(item), 'amount'), action);
   return row;
 }
 
 function renderParts() {
   const query = search.value.trim().toLowerCase();
-  const items = (printing ? files : purchases).filter(item => {
-    const text = [item.id, item.name, item.note, item.source, item.file, item.url, item.category].join(' ');
-    return text.toLowerCase().includes(query) && (printing || !category.value || item.category === category.value);
-  });
-  const available = files.length;
+  const items = (printing ? models : purchases).filter(item =>
+    [item.id,item.name,item.category,item.source].join(' ').toLowerCase().includes(query)
+    && (printing || !category.value || item.category === category.value));
   byId('modelControls').hidden = !printing;
   byId('refreshModels').disabled = loadState === 'loading';
-  byId('modelCount').hidden = loadState !== 'ready';
-  byId('modelCount').textContent = available;
-  const note = byId('listNote');
+  byId('listNote').textContent = printing
+    ? 'Print all parts in black PLA. ' + (loadState === 'error' ? 'Could not load STL links. Try again or check GitHub.' :
+      loadState === 'loading' ? 'Checking GitHub for STL files…' : 'Quantities are per machine.')
+    : 'Quantities are per machine. A dash means the bill of materials lists no supplier.';
   results.replaceChildren();
-  if (printing) {
-    if (loadState === 'loading') {
-      note.textContent = 'Loading STL files…';
-      return;
-    }
-    if (loadState === 'error') {
-      note.textContent = 'Could not load the file list. Try again or open the folder on GitHub.';
-      return;
-    }
-    note.textContent = available
-      ? 'Download each model separately. We printed the original parts in black PLA.'
-      : 'There are no STL files in the repository yet.';
-    if (!available) return;
-  } else {
-    note.textContent = 'Quantities marked ± are estimates. Check dimensions before ordering. Some links lead to a product range.';
-  }
-  if (!items.length) {
-    results.append(element('p', 'No matching parts. Try a different search or filter.', 'empty'));
-    return;
-  }
-  if (printing) {
-    results.append(...items.map(partRow));
-    return;
-  }
-  for (const group of groups) {
-    const matches = items.filter(item => item.category === group);
-    if (matches.length) results.append(element('h2', group), ...matches.map(partRow));
+  if (!items.length) results.append(element('p', 'No matching parts. Try a different search or filter.', 'empty'));
+  for (const group of new Set(items.map(item => item.category))) {
+    results.append(element('h2', group), ...items.filter(item => item.category === group).map(partRow));
   }
 }
 
@@ -197,7 +171,7 @@ category.addEventListener('change', renderParts);
 window.addEventListener('hashchange', updatePage);
 byId('refreshModels').addEventListener('click', loadModels);
 for (const model of models) {
-  byId('printList').append(element('li', model.name));
+  byId('printList').append(element('li', model.id + ' · ' + model.name + ' · ' + quantity(model)));
 }
 renderParts();
 updatePage();

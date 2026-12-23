@@ -90,7 +90,7 @@ h1{margin:0;color:#15243a;font-size:clamp(31px,3.25vw,45px);line-height:1.08;fon
 @media(max-width:940px){.layout{display:flex;flex-direction:column}.sidebar{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.sidebar .status{grid-column:1/-1}.canvas-scroll{max-height:540px}.topnav{display:none}.hero{padding-top:3px}}
 @media(max-width:640px){.page{padding:16px 13px 25px}.topbar{height:66px;padding:0 17px}.topright{font-size:9px}.brand{font-size:17px}.brand-square{width:32px;height:32px;font-size:18px}.hero{display:block}.hero h1{font-size:31px}.count-pill{display:inline-block;margin-top:15px}.toolbar{padding:13px}.toolgroup{width:100%}.toolgroup:last-child{justify-content:space-between}.toolgroup:last-child .btn{flex:1}.canvas-title{padding:14px}.canvas-scroll{min-height:330px;max-height:470px;padding:8px}.canvas-bottom{padding:11px 13px}.sidebar{display:flex;flex-direction:column;gap:13px}.side-section{padding:20px 16px}.footer{flex-wrap:wrap}}
 </style>
-<link rel="stylesheet" href="parts.css?v=en1">
+<link rel="stylesheet" href="parts.css?v=bom2">
 <style>
 .topnav { display: flex; }
 .topnav a[href="#parts"] {
@@ -174,17 +174,17 @@ h1{margin:0;color:#15243a;font-size:clamp(31px,3.25vw,45px);line-height:1.08;fon
 <main class="page catalogue" id="parts" hidden>
   <div class="intro">
     <h1 tabindex="-1">Build your knitting machine<span>.</span></h1>
-    <p>Find parts for your 46-needle machine, download the STL files and get the Arduino sketch.</p>
+    <p>Use the part numbers and quantities from the bill of materials to buy components and print the parts for your 46-needle machine.</p>
   </div>
   <div class="catalogue-layout">
     <section class="panel inventory" aria-label="Parts list">
       <div class="modes" role="group" aria-label="Part type">
-        <button type="button" id="buyMode" aria-pressed="true">Buy parts <span>41</span></button>
-        <button type="button" id="printMode" aria-pressed="false">3D print <span id="modelCount" hidden></span></button>
+        <button type="button" id="buyMode" aria-pressed="true">Buy parts <span>18</span></button>
+        <button type="button" id="printMode" aria-pressed="false">3D print <span id="modelCount">16</span></button>
       </div>
       <div class="filters">
         <label class="lookup"><span class="magnifier" aria-hidden="true"></span>
-          <input type="search" aria-label="Search parts" placeholder="Search parts" id="partSearch">
+          <input type="search" aria-label="Search by name or code" placeholder="Search by name or code" id="partSearch">
         </label>
         <select id="category" aria-label="Filter by category"><option value="">All categories</option></select>
       </div>
@@ -195,7 +195,7 @@ h1{margin:0;color:#15243a;font-size:clamp(31px,3.25vw,45px);line-height:1.08;fon
           <a id="modelFolder" href="https://github.com/msp000604-gif/Circular-Knitting" target="_blank" rel="noopener noreferrer">View on GitHub ↗</a>
         </div>
         <details class="checklist">
-          <summary>Print checklist for the 16 original parts</summary>
+          <summary>Print checklist</summary>
           <ol id="printList"></ol>
         </details>
       </div>
@@ -219,8 +219,8 @@ h1{margin:0;color:#15243a;font-size:clamp(31px,3.25vw,45px);line-height:1.08;fon
   </div>
   <footer class="footer"><span>StitchLab · 46 needles</span><span>Photo by <a href="https://commons.wikimedia.org/wiki/File:Arduino-uno-perspective-transparent.png" target="_blank" rel="noopener noreferrer">Creative Tools and JotaCartas</a> · <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener noreferrer">CC BY 2.0</a></span></footer>
 </main>
-<script src="app.js?v=en1"></script>
-<script src="parts.js?v=en1"></script>
-<script src="catalogue.js?v=en1"></script>
+<script src="app.js?v=bom2"></script>
+<script src="parts.js?v=bom2"></script>
+<script src="catalogue.js?v=bom2"></script>
 </body>
 </html>
