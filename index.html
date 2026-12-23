@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="nl">
+<html lang="en-GB">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#ffffff">
-<title>StitchLab — Breipatroon Studio</title>
-<meta name="description" content="Ontwerp 2-kleurige breipatronen voor 46 naalden en exporteer Arduino PROGMEM-code.">
+<title>StitchLab — Knitting Pattern Studio</title>
+<meta name="description" content="Design two-colour knitting patterns for a 46-needle circular knitting machine and export your pattern as Arduino PROGMEM code.">
 <style>
 :root{
   font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
@@ -90,121 +90,137 @@ h1{margin:0;color:#15243a;font-size:clamp(31px,3.25vw,45px);line-height:1.08;fon
 @media(max-width:940px){.layout{display:flex;flex-direction:column}.sidebar{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.sidebar .status{grid-column:1/-1}.canvas-scroll{max-height:540px}.topnav{display:none}.hero{padding-top:3px}}
 @media(max-width:640px){.page{padding:16px 13px 25px}.topbar{height:66px;padding:0 17px}.topright{font-size:9px}.brand{font-size:17px}.brand-square{width:32px;height:32px;font-size:18px}.hero{display:block}.hero h1{font-size:31px}.count-pill{display:inline-block;margin-top:15px}.toolbar{padding:13px}.toolgroup{width:100%}.toolgroup:last-child{justify-content:space-between}.toolgroup:last-child .btn{flex:1}.canvas-title{padding:14px}.canvas-scroll{min-height:330px;max-height:470px;padding:8px}.canvas-bottom{padding:11px 13px}.sidebar{display:flex;flex-direction:column;gap:13px}.side-section{padding:20px 16px}.footer{flex-wrap:wrap}}
 </style>
-<link rel="stylesheet" href="onderdelen.css">
+<link rel="stylesheet" href="parts.css?v=en1">
+<style>
+.topnav { display: flex; }
+.topnav a[href="#parts"] {
+  align-self: center;
+  height: 38px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 9px;
+  color: #fff;
+  background: #cc3340;
+}
+.topnav a[href="#parts"]:hover { background: #ad2130; }
+@media (max-width: 670px) {
+  .topnav a[href="#parts"] { height: 32px; padding: 0 8px; }
+}
+</style>
 </head>
 <body>
 <header class="topbar">
   <div class="brand"><div class="brand-square">S</div><div>STITCH<span class="brand-accent">LAB</span></div></div>
-  <nav class="topnav" aria-label="Navigatie"><a class="active" href="#ontwerp">Ontwerpen</a><a href="#instellingen">Instellingen</a><a href="#export">Arduino-code</a><a href="#onderdelen">Onderdelen</a></nav>
-  <div class="topright"><span class="dot"></span> BREIPATROON STUDIO &nbsp;·&nbsp; 46 NAALDEN</div>
+  <nav class="topnav" aria-label="Main navigation"><a class="active" href="#design">Design</a><a href="#settings">Settings</a><a href="#export">Arduino code</a><a href="#parts">Parts</a></nav>
+  <div class="topright"><span class="dot"></span> PATTERN STUDIO &nbsp;·&nbsp; 46 NEEDLES</div>
 </header>
 <div class="page" id="studio">
 <div class="layout">
-  <main class="workspace" id="ontwerp">
+  <main class="workspace" id="design">
     <div class="hero">
       <div>
-        <div class="eyebrow">01 / ONTWERP JE PATROON</div>
-        <h1>Maak jouw breipatroon<span style="color:#e44952">.</span></h1>
-        <p class="subtitle">Van tekening naar breimachine. Kleur de steken zelf in of upload een afbeelding en exporteer meteen je Arduino-code.</p>
+        <div class="eyebrow">01 / PATTERN EDITOR</div>
+        <h1>Design your knitting pattern<span style="color:#e44952">.</span></h1>
+        <p class="subtitle">Draw on the grid, upload an image or open a saved pattern. Your Arduino code updates as you work.</p>
       </div>
-      <div class="count-pill"><span id="gridDimensions">46 × 40</span> steken</div>
+      <div class="count-pill"><span id="gridDimensions">46 × 40</span> stitches</div>
     </div>
-    <section class="toolbar panel" aria-label="Tekengereedschap">
+    <section class="toolbar panel" aria-label="Drawing tools">
       <div class="toolgroup">
-        <span class="group-label">KLEUR</span>
-        <button type="button" id="whiteTool" class="tool-color" aria-pressed="false"><span class="swatch white"></span> Wit · 1</button>
-        <button type="button" id="redTool" class="tool-color selected" aria-pressed="true"><span class="swatch red"></span> Rood · 2</button>
+        <span class="group-label">COLOUR</span>
+        <button type="button" id="whiteTool" class="tool-color" aria-pressed="false"><span class="swatch white"></span> White · 1</button>
+        <button type="button" id="redTool" class="tool-color selected" aria-pressed="true"><span class="swatch red"></span> Red · 2</button>
       </div>
       <div class="toolgroup">
-        <button type="button" id="uploadImageButton" class="btn">↑ Afbeelding</button>
-        <button type="button" id="uploadPatternButton" class="btn">↑ .h patroon</button>
-        <button type="button" id="clearButton" class="btn subtle">Wissen</button>
+        <button type="button" id="uploadImageButton" class="btn">↑ Image</button>
+        <button type="button" id="uploadPatternButton" class="btn">↑ Pattern (.h)</button>
+        <button type="button" id="clearButton" class="btn subtle">Clear</button>
       </div>
     </section>
     <input type="file" id="imageInput" accept="image/*" hidden>
     <input type="file" id="patternInput" accept=".h,.txt,text/plain" hidden>
     <section class="canvas-shell panel">
-      <div class="canvas-title"><strong>✦ &nbsp; Tekenraster</strong><span id="canvasLabel">46 naalden × 40 rijen</span></div>
-      <div class="canvas-scroll"><canvas id="patternCanvas" aria-label="Breipatroon raster, klik en sleep om steken in te kleuren"></canvas></div>
-      <div class="canvas-bottom"><span>↑ <strong>Bovenkant</strong> van je tekening</span><span><strong>Onderste rij</strong> wordt eerst gebreid ↓</span></div>
+      <div class="canvas-title"><strong>✦ &nbsp; Pattern grid</strong><span id="canvasLabel">46 needles × 40 rows</span></div>
+      <div class="canvas-scroll"><canvas id="patternCanvas" aria-label="Knitting grid. Click and drag to colour stitches."></canvas></div>
+      <div class="canvas-bottom"><span>↑ <strong>Top</strong> of pattern</span><span><strong>Bottom row</strong> knits first ↓</span></div>
     </section>
-    <div class="below-canvas"><span id="cursorStatus" aria-live="polite">Klik en sleep om in het raster te tekenen.</span><span>Patroon: <strong id="rowInfo">40</strong> rijen × 46 naalden</span></div>
-    <div class="tip"><span class="tip-icon">i</span><div><strong>Goed om te weten</strong> — de tekening staat rechtop, maar je breimachine begint onderaan. StitchLab zet iedere rij automatisch om naar de juiste volgorde voor Arduino (van rechts naar links).</div></div>
+    <div class="below-canvas"><span id="cursorStatus" aria-live="polite">Click and drag to draw. On a touchscreen, drag your finger across the grid.</span><span>Pattern <strong id="rowInfo">40</strong> <span id="rowUnit">rows</span> × 46 needles</span></div>
+    <div class="tip"><span class="tip-icon">i</span><div><strong>How the machine reads your pattern</strong> The machine starts in the bottom right and knits each row from right to left. Float Control switches colours after six consecutive stitches in one colour to shorten the strands on the back of your work.</div></div>
   </main>
   <aside class="sidebar">
-    <section class="side-section panel" id="instellingen">
-      <div class="eyebrow">02 / JOUW PROJECT</div>
-      <h2>Patrooninformatie</h2>
+    <section class="side-section panel" id="settings">
+      <div class="eyebrow">02 / YOUR PROJECT</div>
+      <h2>Pattern settings</h2>
       <div class="stats-grid">
-        <div class="stat"><label>Naalden / rij</label><div class="stat-value">46</div></div>
-        <div class="stat stat-editable"><label for="rowsInput">Aantal rijen <span class="edit-symbol">✎</span></label><input id="rowsInput" class="stat-input" type="number" min="1" max="200" step="1" value="40" inputmode="numeric" aria-label="Aantal rijen"><div class="stepper"><button type="button" id="minusRow" aria-label="Eén rij minder">−</button><button type="button" id="plusRow" aria-label="Eén rij meer">+</button></div></div>
+        <div class="stat"><label>Needles per row</label><div class="stat-value">46</div></div>
+        <div class="stat stat-editable"><label for="rowsInput">Rows <span class="edit-symbol">✎</span></label><input id="rowsInput" class="stat-input" type="number" min="1" max="200" step="1" value="40" inputmode="numeric" aria-label="Number of rows"><div class="stepper"><button type="button" id="minusRow" aria-label="Remove one row">−</button><button type="button" id="plusRow" aria-label="Add one row">+</button></div></div>
       </div>
-      <p class="hint">Verander het aantal rijen: de tekening en de Arduino-export passen zich direct aan. Toegevoegde rijen komen bovenaan.</p>
+      <p class="hint">Choose between 1 and 200 rows. The grid grows or shrinks from the top. Uploaded images resize to fit.</p>
     </section>
     <section class="side-section panel" id="export">
-      <div class="eyebrow">03 / ARDUINO OUTPUT</div>
-      <div class="section-head"><h2>Code voor je breimachine</h2><span class="pill">PROGMEM</span></div>
-      <p class="hint" style="margin:-7px 0 17px">Vervang hiermee alleen het bestaande <code>PATTERN_ROWS</code> + <code>PATTERN</code>-blok in je Arduino-sketch.</p>
-      <div class="code-top"><span>Arduino C++</span><span id="codeRowsLabel">40 rijen</span></div>
+      <div class="eyebrow">03 / ARDUINO EXPORT</div>
+      <div class="section-head"><h2>Code for your machine</h2><span class="pill">PROGMEM</span></div>
+      <p class="hint" style="margin:-7px 0 17px">In your Arduino sketch, replace only the <code>PATTERN_ROWS</code> and <code>PATTERN</code> definitions with the code below.</p>
+      <div class="code-top"><span>Arduino C++</span><span id="codeRowsLabel">40 rows</span></div>
       <pre class="code-preview"><code id="codeOutput"></code></pre>
-      <div class="export-actions"><button type="button" id="copyCodeButton" class="btn primary">Kopieer code</button><button type="button" id="downloadButton" class="btn">Download .h</button></div>
-      <p class="micro-hint">Elke rij bevat exact 46 tekens: 1 = wit, 2 = rood. Eerste Arduino-rij = onderste beeldrij, van rechts naar links.</p>
+      <div class="export-actions"><button type="button" id="copyCodeButton" class="btn primary">Copy code</button><button type="button" id="downloadButton" class="btn">Download .h</button></div>
+      <p class="micro-hint">Each row contains 46 digits. A 1 represents white and a 2 represents red. The preview and code both include Float Control.</p>
     </section>
-    <div class="status" id="statusMessage" aria-live="polite">✓ Klaar om te ontwerpen. Pas de rijen aan of upload je patroon.</div>
+    <div class="status" id="statusMessage" aria-live="polite">✓ Ready to draw. Choose a colour or upload a pattern.</div>
   </aside>
 </div>
-<footer class="footer"><span>STITCHLAB · BREIPATROON STUDIO</span><span>Gemaakt voor jouw Arduino Uno · 2 kleuren · 46 naalden</span></footer>
+<footer class="footer"><span>STITCHLAB · PATTERN STUDIO</span><span>Arduino Uno · 2 colours · 46 needles</span></footer>
 </div>
-<main class="page catalogue" id="onderdelen" hidden>
+<main class="page catalogue" id="parts" hidden>
   <div class="intro">
-    <h1 tabindex="-1">Bouw je breimachine<span>.</span></h1>
-    <p>Vind de onderdelen voor de machine met 46 naalden en download de Arduino-code.</p>
+    <h1 tabindex="-1">Build your knitting machine<span>.</span></h1>
+    <p>Find parts for your 46-needle machine, download the STL files and get the Arduino sketch.</p>
   </div>
   <div class="catalogue-layout">
-    <section class="panel inventory" aria-label="Onderdelenlijst">
-      <div class="modes" role="group" aria-label="Soort onderdelen">
-        <button type="button" id="buyMode" aria-pressed="true">Aankopen <span>41</span></button>
-        <button type="button" id="printMode" aria-pressed="false">3D-printen <span id="modelCount" hidden></span></button>
+    <section class="panel inventory" aria-label="Parts list">
+      <div class="modes" role="group" aria-label="Part type">
+        <button type="button" id="buyMode" aria-pressed="true">Buy parts <span>41</span></button>
+        <button type="button" id="printMode" aria-pressed="false">3D print <span id="modelCount" hidden></span></button>
       </div>
       <div class="filters">
         <label class="lookup"><span class="magnifier" aria-hidden="true"></span>
-          <input type="search" aria-label="Zoek een onderdeel" placeholder="Zoek een onderdeel" id="partSearch">
+          <input type="search" aria-label="Search parts" placeholder="Search parts" id="partSearch">
         </label>
-        <select id="category" aria-label="Filter op categorie"><option value="">Alle categorieën</option></select>
+        <select id="category" aria-label="Filter by category"><option value="">All categories</option></select>
       </div>
       <p class="part-note" id="listNote"></p>
       <div id="modelControls" hidden>
         <div class="model-actions">
-          <button type="button" class="btn" id="refreshModels">Lijst vernieuwen</button>
-          <a href="https://github.com/msp000604-gif/Circular-Knitting/tree/main/stl" target="_blank" rel="noopener noreferrer">Open map op GitHub ↗</a>
+          <button type="button" class="btn" id="refreshModels">Refresh list</button>
+          <a id="modelFolder" href="https://github.com/msp000604-gif/Circular-Knitting" target="_blank" rel="noopener noreferrer">View on GitHub ↗</a>
         </div>
         <details class="checklist">
-          <summary>Printlijst voor de 16 originele onderdelen</summary>
+          <summary>Print checklist for the 16 original parts</summary>
           <ol id="printList"></ol>
         </details>
       </div>
       <div id="results" aria-live="polite"></div>
     </section>
-    <aside class="panel sketch" aria-label="Arduino downloaden">
+    <aside class="panel sketch" aria-label="Download the Arduino sketch">
       <div class="photo"><img alt="Arduino Uno" width="960" height="845" src="downloads/arduino-uno.png"></div>
       <div class="sketch-content">
-        <h2>Arduino-code <span class="pill">v2</span></h2>
-        <p>Volledige sketch voor de Uno R3, de ST3215-aandrijving en de DSS-M15-kleurwisselaar.</p>
-        <a class="btn primary" download href="downloads/StitchLab_ST3215_Breimachine_v2.zip"><span aria-hidden="true">↓</span> Download code en uitleg (.zip)</a>
-        <a class="plain-link" download href="downloads/StitchLab_ST3215_Breimachine_v2.ino">Alleen de sketch (.ino)</a>
+        <h2>Arduino sketch <span class="pill">v2</span></h2>
+        <p>The complete sketch for the Uno R3, ST3215 drive and DSS-M15 yarn selector.</p>
+        <a class="btn primary" download href="downloads/StitchLab_ST3215_v2.zip"><span aria-hidden="true">↓</span> Download sketch and guide (.zip)</a>
+        <a class="plain-link" download href="downloads/StitchLab_ST3215_v2.ino">Sketch only (.ino)</a>
         <details>
-          <summary>Je eigen patroon gebruiken</summary>
-          <p>Pak de zip uit en open de sketch in de Arduino IDE. Je hebt de bibliotheken SCServo en Servo nodig. De code bevat een voorbeeld van 48 rijen.</p>
-          <p>Klik in de <a href="#export">patroonstudio</a> op <strong>Kopieer code</strong>. Vervang in de sketch het volledige blok van <code>PATTERN_ROWS</code> tot en met de afsluitende <code>};</code> van <code>PATTERN</code>.</p>
-          <p>Volg de aansluit- en uploadinstructies in LEESMIJ.txt.</p>
+          <summary>Use your own pattern</summary>
+          <p>Extract the ZIP file and open the sketch in the Arduino IDE. Install the SCServo and Servo libraries. The sketch includes a 48-row sample pattern.</p>
+          <p>In the <a href="#export">pattern editor</a>, select <strong>Copy code</strong>. In the sketch, replace everything from <code>const int PATTERN_ROWS</code> through the closing <code>};</code> of <code>PATTERN</code>.</p>
+          <p>See README.txt for wiring and upload instructions.</p>
         </details>
       </div>
     </aside>
   </div>
-  <footer class="footer"><span>StitchLab · 46 naalden</span><span>Foto <a href="https://commons.wikimedia.org/wiki/File:Arduino-uno-perspective-transparent.png" target="_blank" rel="noopener noreferrer">Creative Tools en JotaCartas</a> · <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener noreferrer">CC BY 2.0</a></span></footer>
+  <footer class="footer"><span>StitchLab · 46 needles</span><span>Photo by <a href="https://commons.wikimedia.org/wiki/File:Arduino-uno-perspective-transparent.png" target="_blank" rel="noopener noreferrer">Creative Tools and JotaCartas</a> · <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener noreferrer">CC BY 2.0</a></span></footer>
 </main>
-<script src="app.js"></script>
-<script src="onderdelen.js"></script>
-<script src="catalogus.js"></script>
+<script src="app.js?v=en1"></script>
+<script src="parts.js?v=en1"></script>
+<script src="catalogue.js?v=en1"></script>
 </body>
 </html>

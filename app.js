@@ -1,13 +1,14 @@
 'use strict';
 
-// StitchLab — de visuele matrix wordt van boven naar beneden getekend.
-// Arduino-output is juist andersom: onderaan eerst en elke rij rechts -> links.
+
+
 const NEEDLES = 46;
 const MIN_ROWS = 1;
 const MAX_ROWS = 200;
 const CELL = 20;
 
 let rowCount = 40;
+const rowUnit = () => rowCount === 1 ? 'row' : 'rows';
 let grid = newGrid(rowCount);
 let paintColor = 2;
 let pointerDown = false;
@@ -31,9 +32,10 @@ function notify(message, kind = '') {
 
 function updateLabels() {
   byId('gridDimensions').textContent = `${NEEDLES} × ${rowCount}`;
-  byId('canvasLabel').textContent = `${NEEDLES} naalden × ${rowCount} rijen`;
+  byId('canvasLabel').textContent = `${NEEDLES} needles × ${rowCount} ${rowUnit()}`;
   byId('rowInfo').textContent = rowCount;
-  byId('codeRowsLabel').textContent = `${rowCount} rijen`;
+  byId('rowUnit').textContent = rowUnit();
+  byId('codeRowsLabel').textContent = `${rowCount} ${rowUnit()}`;
   rowsInput.value = rowCount;
 }
 
@@ -110,7 +112,7 @@ function refresh() {
 
 function setRows(n) {
   if (!Number.isInteger(n) || n < MIN_ROWS || n > MAX_ROWS) {
-    notify(`Geef een geheel aantal rijen tussen ${MIN_ROWS} en ${MAX_ROWS} op.`, 'error');
+    notify(`Enter a whole number between ${MIN_ROWS} and ${MAX_ROWS}.`, 'error');
     rowsInput.value = rowCount;
     return;
   }
@@ -118,9 +120,9 @@ function setRows(n) {
   if (sourceImage) {
     rowCount = n;
     grid = imageToGrid(sourceImage);
-    notify(`Afbeelding opnieuw omgezet naar ${NEEDLES} × ${rowCount} steken.`, 'success');
+    notify(`Image resized to ${NEEDLES} × ${rowCount} stitches.`, 'success');
   } else {
-    // Nieuwe lege rijen bovenaan, behoud de bestaande onderste patroonrijen.
+
     const old = grid;
     const oldCount = rowCount;
     grid = Array.from({ length: n }, (_, y) => {
@@ -128,7 +130,7 @@ function setRows(n) {
       return oldY >= 0 && oldY < oldCount ? old[oldY].slice() : Array(NEEDLES).fill(1);
     });
     rowCount = n;
-    notify(`Aantal rijen: ${rowCount}. Bestaande onderste patroonrijen behouden.`, 'success');
+    notify(`Your pattern now has ${rowCount} ${rowUnit()}. The bottom row stays in place.`, 'success');
   }
   refresh();
 }
@@ -153,7 +155,7 @@ function paintAt(e) {
   const point = atPointer(e);
   if (!point) return;
   const {x, y} = point;
-  byId('cursorStatus').textContent = `Naald ${NEEDLES - x} · Rij ${rowCount - y} (Arduino-volgorde)`;
+  byId('cursorStatus').textContent = `Needle ${NEEDLES - x} · Row ${rowCount - y} (knitting order)`;
   if (!pointerDown || grid[y][x] === paintColor) return;
   sourceImage = null;
   grid[y][x] = paintColor;
@@ -178,7 +180,7 @@ function imageToGrid(img) {
   const c = tmp.getContext('2d', { willReadFrequently: true });
   c.fillStyle = '#ffffff';
   c.fillRect(0, 0, NEEDLES, rowCount);
-  // Proporties behouden en extra ruimte wit laten, dus geen vervormde foto.
+
   const scale = Math.min(NEEDLES / img.naturalWidth, rowCount / img.naturalHeight);
   const w = img.naturalWidth * scale;
   const h = img.naturalHeight * scale;
@@ -190,7 +192,7 @@ function imageToGrid(img) {
       const i = (y * NEEDLES + x) * 4;
       const r = pixels[i], g = pixels[i+1], b = pixels[i+2];
       const brightness = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-      // Alle donkere/gekleurde pixels worden kleur 2; lichte pixels kleur 1.
+
       out[y][x] = brightness < 195 ? 2 : 1;
     }
   }
@@ -200,7 +202,7 @@ function imageToGrid(img) {
 async function uploadImage(file) {
   if (!file) return;
   if (!file.type.startsWith('image/')) {
-    notify('Selecteer een afbeelding zoals PNG of JPG.', 'error');
+    notify('Choose an image file, such as a PNG or JPEG.', 'error');
     return;
   }
   const url = URL.createObjectURL(file);
@@ -208,14 +210,14 @@ async function uploadImage(file) {
   try {
     await new Promise((resolve, reject) => {
       img.onload = resolve;
-      img.onerror = () => reject(new Error('Kan afbeelding niet openen.'));
+      img.onerror = () => reject(new Error('Could not open this image. Try another file.'));
       img.src = url;
     });
     sourceImage = img;
     sourceImageName = file.name;
     grid = imageToGrid(img);
     refresh();
-    notify(`Afbeelding “${sourceImageName}” omgezet naar ${NEEDLES} × ${rowCount} steken.`, 'success');
+    notify(`Converted “${sourceImageName}” to ${NEEDLES} × ${rowCount} stitches.`, 'success');
   } catch(err) { notify(err.message, 'error'); }
   finally { URL.revokeObjectURL(url); }
 }
@@ -223,17 +225,17 @@ async function uploadImage(file) {
 function importPattern(text, filename) {
   const match = text.match(/(?:const\s+)?(?:int|uint16_t)\s+PATTERN_ROWS\s*=\s*(\d+)\s*;/);
   const block = text.match(/\bPATTERN\s*\[[^\]]+\]\s*\[[^\]]+\]\s*PROGMEM\s*=\s*\{([\s\S]*?)\}\s*;/);
-  if (!match || !block) throw new Error('Geen geldig Arduino PATTERN-blok gevonden.');
+  if (!match || !block) throw new Error('Could not find a valid Arduino PATTERN block.');
   const n = Number(match[1]);
   const exportedRows = [...block[1].matchAll(/"([12]+)"/g)].map(m => m[1]);
   if (n < MIN_ROWS || n > MAX_ROWS || exportedRows.length !== n || exportedRows.some(r => r.length !== NEEDLES)) {
-    throw new Error(`In dit bestand moeten exact PATTERN_ROWS rijen met elk ${NEEDLES} tekens (1 of 2) staan.`);
+    throw new Error(`The number of rows must match PATTERN_ROWS. Each row must contain exactly ${NEEDLES} digits, using only 1 and 2.`);
   }
   sourceImage = null;
   rowCount = n;
   grid = exportedRows.reverse().map(row => row.split('').reverse().map(Number));
   refresh();
-  notify(`“${filename}” geïmporteerd: ${NEEDLES} naalden × ${rowCount} rijen.`, 'success');
+  notify(`Imported “${filename}” · ${NEEDLES} needles × ${rowCount} ${rowUnit()}.`, 'success');
 }
 
 function downloadFile(name, text) {
@@ -255,11 +257,11 @@ byId('plusRow').addEventListener('click', () => setRows(rowCount + 1));
 rowsInput.addEventListener('change', () => setRows(Number(rowsInput.value)));
 rowsInput.addEventListener('keydown', e => { if (e.key === 'Enter') rowsInput.blur(); });
 byId('clearButton').addEventListener('click', () => {
-  if (!confirm('Wil je de volledige tekening wissen?')) return;
+  if (!confirm('Clear the entire pattern?')) return;
   sourceImage = null;
   grid = newGrid(rowCount);
   refresh();
-  notify('Tekening gewist.', 'success');
+  notify('Pattern cleared.', 'success');
 });
 byId('uploadImageButton').addEventListener('click', () => byId('imageInput').click());
 byId('uploadPatternButton').addEventListener('click', () => byId('patternInput').click());
@@ -277,18 +279,18 @@ byId('patternInput').addEventListener('change', async e => {
 byId('copyCodeButton').addEventListener('click', async () => {
   try {
     await navigator.clipboard.writeText(getCode());
-    notify('Arduino-code gekopieerd. Plak over je bestaande PATTERN_ROWS + PATTERN-blok.', 'success');
+    notify('Code copied. Replace the PATTERN_ROWS and PATTERN definitions in your Arduino sketch.', 'success');
   } catch(err) {
     const selection = window.getSelection();
     const range = document.createRange();
     range.selectNodeContents(byId('codeOutput'));
     selection.removeAllRanges(); selection.addRange(range);
-    notify('Selecteer de gemarkeerde code en kopieer met Ctrl+C.', 'error');
+    notify('Press Ctrl+C or Command+C to copy the highlighted code.', 'error');
   }
 });
 byId('downloadButton').addEventListener('click', () => {
-  downloadFile(`StitchLab_${NEEDLES}x${rowCount}.h`, `// StitchLab patroon: ${NEEDLES} naalden x ${rowCount} rijen\n// Vereist const int NEEDLES_PER_REV = ${NEEDLES}; en #include <avr/pgmspace.h>\n#pragma once\n\n${getCode()}\n`);
-  notify(`.h-bestand geëxporteerd voor ${rowCount} rijen.`, 'success');
+  downloadFile(`StitchLab_${NEEDLES}x${rowCount}.h`, `// StitchLab pattern ${NEEDLES} needles x ${rowCount} ${rowUnit()}\n// Requires const int NEEDLES_PER_REV = ${NEEDLES}; and #include <avr/pgmspace.h>\n#pragma once\n\n${getCode()}\n`);
+  notify(`Exported a .h file with ${rowCount} ${rowUnit()}.`, 'success');
 });
 
 refresh();
