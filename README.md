@@ -1,32 +1,32 @@
 # StitchLab — Pattern Designer
 
-Een volledig statische website voor het tekenen van tweekleurige breipatronen voor een circulaire breimachine met 46 naalden en 40 rijen.
+A fully static website for designing two-color knitting patterns for a circular knitting machine with 46 needles and 40 rows.
 
-## Functies (versie 1)
+## Features (Version 1)
 
-- 46 × 40 pixelraster (elke pixel is één steek)
-- Wit = `1`, rood = `2`
-- Muisklikken en slepen / bediening op touchscreen
-- Ongedaan maken, opnieuw, spiegelen en wissen
-- Importeren van een afbeelding (automatisch zwart/donker → rood; licht → wit)
-- Bewaren en openen van een JSON-project
-- Automatisch bewaren in de browser op hetzelfde apparaat
-- Downloaden van `pattern.h` met Arduino `PATTERN`-constante
-- Exportvolgorde: **onderste beeldrij eerst, per rij van rechts naar links**
+- 46 × 40 pixel grid (each pixel represents one stitch)
+- White = `1`, red = `2`
+- Click and drag / touchscreen support
+- Undo, redo, mirror, and clear
+- Image import (automatically converts black/dark colors to red and light colors to white)
+- Save and open JSON project files
+- Automatic saving in the browser on the same device
+- Download `pattern.h` containing the Arduino `PATTERN` constant
+- Export order: **bottom image row first, from right to left within each row**
 
-> Dit is een eerste versie van de tekenwebsite. De machine kan nog **niet** vanuit de browser bestuurd worden. USB-/wifi-overdracht vraagt een volgende ontwikkelfase.
+> This is the first version of the pattern design website. The machine cannot yet be controlled directly from the browser. USB/Wi-Fi communication requires further development.
 
-## Online zetten via GitHub Pages
+## Publishing via GitHub Pages
 
-1. Maak een **publieke** repository, bijvoorbeeld `knitting-pattern-designer`.
-2. Upload `index.html`, `style.css`, `app.js`, `README.md` en `.nojekyll` direct in de hoofdmap van je repository. **Upload niet het ZIP-bestand zelf.**
-3. Ga naar **Settings → Pages → Build and deployment**.
-4. Kies **Deploy from a branch**, branch `main` en folder `/(root)` en klik **Save**.
-5. Je website wordt bereikbaar op `https://<jouw-gebruikersnaam>.github.io/knitting-pattern-designer/`.
+1. Create a **public** repository, for example `knitting-pattern-designer`.
+2. Upload `index.html`, `style.css`, `app.js`, `README.md`, and `.nojekyll` directly to the root directory of your repository. **Do not upload the ZIP file itself.**
+3. Go to **Settings → Pages → Build and deployment**.
+4. Select **Deploy from a branch**, choose the `main` branch and `/(root)` folder, and click **Save**.
+5. Your website will be accessible at `https://<your-username>.github.io/knitting-pattern-designer/`.
 
-## De Arduino-code gebruiken
+## Using the Arduino Code
 
-Plaats de gedownloade `pattern.h` in dezelfde map als het Arduino-`.ino`-bestand. In de `.ino` moet `NEEDLES_PER_REV` **vóór** het includen gedefinieerd zijn:
+Place the downloaded `pattern.h` file in the same folder as the Arduino `.ino` file. In the `.ino` file, `NEEDLES_PER_REV` must be defined **before** including the header file:
 
 ```cpp
 #include <avr/pgmspace.h>
@@ -34,12 +34,12 @@ const unsigned int NEEDLES_PER_REV = 46;
 #include "pattern.h"
 ```
 
-Verwijder daarna de oude dubbele declaratie van `PATTERN_ROWS` en `PATTERN` uit het Arduino-programma. De huidige firmware leest het patroon uit `PROGMEM` en kan de website dus nog niet live uitlezen.
+Remove the existing duplicate declarations of `PATTERN_ROWS` and `PATTERN` from the Arduino program. The current firmware reads the pattern from `PROGMEM` and therefore cannot receive patterns directly from the website in real time.
 
-## Belangrijke aanname
+## Important Assumption
 
-De zichtbare website heeft rij 1 boven. De eerste rij in de gegenereerde Arduino-code is de **onderste** rij van het scherm. In iedere rij staat de **rechter** steek eerst. Dit volgt de ontvangen specificatie. Controleer de fysieke startpositie en draairichting van de breimachine met een klein testpatroon alvorens materiaal te breien.
+The website displays row 1 at the top. The first row in the generated Arduino code corresponds to the **bottom** row of the screen. Within each row, the **rightmost** stitch comes first. This follows the provided specifications. Verify the physical starting position and rotation direction of the knitting machine using a small test pattern before knitting with yarn.
 
-## Ontwikkeling
+## Development
 
-Geen buildstap of externe libraries nodig. Open `index.html` in een browser of gebruik een lokale webserver. GitHub Pages serveert de bestanden rechtstreeks. Bewerk `style.css` voor het uiterlijk en `app.js` voor gedrag en machine-instellingen.
+No build step or external libraries are required. Open `index.html` in a browser or use a local web server. GitHub Pages serves the files directly. Edit `style.css` to customize the appearance and `app.js` to modify functionality and machine settings.
