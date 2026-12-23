@@ -1,9 +1,0 @@
-Plaats hier je STL-bestanden voor StitchLab.
-
-Open op GitHub de map stl op de branch main. Kies Add file > Upload files,
-sleep de modellen in het venster en klik op Commit changes.
-
-De website toont elk niet-leeg .stl- of .STL-bestand in deze map en haar submappen.
-De bestandsnaam bepaalt de titel. Gebruik bijvoorbeeld motorhouder.stl.
-De codes PR-001 tot PR-016 uit de onderdelenlijst zijn optioneel.
-Na publicatie via GitHub Pages kies je Onderdelen > 3D-printen > Lijst vernieuwen.
